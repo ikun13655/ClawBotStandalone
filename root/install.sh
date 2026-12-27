@@ -14,7 +14,7 @@ for f in start.sh stop.sh restart.sh apply-config.sh install-rootfs.sh diag.sh c
 done
 chmod 755 "$DST/start.sh" "$DST/stop.sh" "$DST/restart.sh" "$DST/apply-config.sh" "$DST/install-rootfs.sh" "$DST/diag.sh"
 chmod 644 "$DST/config.data"
-# 清理 v1.0 遗留的不安全脚本（env.conf 会被 source，detect-env/write-env 已废弃）
+# 清理旧版遗留的不安全脚本（env.conf 会被 source，detect-env/write-env 已废弃）
 rm -f "$DST/env.conf" "$DST/detect-env.sh" "$DST/write-env.sh" 2>/dev/null
 if [ "$1" != "--no-boot" ]; then
   if [ -f "$SRC/wechat-clawbot.sh" ]; then

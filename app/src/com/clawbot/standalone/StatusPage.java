@@ -149,7 +149,7 @@ public class StatusPage {
         c3.addView(tvAutoRes);
         box.addView(c3);
 
-        TextView foot = Ui.hint(act, "首次使用顺序：① 授权 root + 「一键安装 root 脚本」→ ②「安装 rootfs」（本版 APK 已内置 rootfs v4，约 84.2MB，无需联网下载；安装前自动校验 sha256，校验不过拒绝解压）→ ③ 启动 → ④ 去「登录」页扫码 → ⑤ 到「API 配置」填模型 API（可点「获取模型列表」自动拉取）。\n启动后状态没变绿？点「查看启动诊断」：会显示 start.sh 最近输出、config.data、proot/guardian/bot 进程、18022 端口、start.log / bot.log / guardian.log 尾部。root 脚本固定在 /data/adb/clawbot/，不再需要 DSH Go。\n⚠ v2.1.0：rootfs v4 已内置进 APK，断网也能完成第 ② 步；旧的内置 CDN 地址仍保留作备用。v2.0.9 的启动锁、30 秒等待和 /proc 补扫 proot 逻辑不变。");
+        TextView foot = Ui.hint(act, "首次使用顺序：① 授权 root + 「一键安装 root 脚本」→ ②「安装 rootfs」（本版 APK 已内置 rootfs v4，约 84.2MB，无需联网下载；安装前自动校验 sha256，校验不过拒绝解压）→ ③ 启动 → ④ 去「登录」页扫码 → ⑤ 到「API 配置」填模型 API（可点「获取模型列表」自动拉取）。\n启动后状态没变绿？点「查看启动诊断」：会显示 start.sh 最近输出、config.data、proot/guardian/bot 进程、18022 端口、start.log / bot.log / guardian.log 尾部。root 脚本固定在 /data/adb/clawbot/。\n⚠ v2.1.1：APK 已内置 rootfs v4，断网也能完成第 ② 步；内置 CDN 地址保留作备用。");
         foot.setPadding(Ui.dp(act, 6), Ui.dp(act, 8), Ui.dp(act, 6), 0);
         box.addView(foot);
 

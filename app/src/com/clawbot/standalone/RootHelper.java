@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit;
  * 安全约定：
  *   - App 只会通过 su 执行 /data/adb/clawbot/ 下的固定脚本（或本 App 私有缓存里的安装脚本）；
  *   - 不把任何用户输入拼进 su 命令；没有「自由编辑 shell 配置」入口，config.data 只读展示；
- *   - 不再读写 /data/adb/clawbot/env.conf（v1.0 的 source 方式已废除），也不再检测 proot 进程。
+ *   - 不再读写 /data/adb/clawbot/env.conf（旧版 source 方式已废除），也不再检测 proot 进程。
  */
 public final class RootHelper {
     public static final String DIR = "/data/adb/clawbot";

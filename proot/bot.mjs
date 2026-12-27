@@ -2,7 +2,7 @@
 // ============================================================================
 // 微信 ClawBot 桥接 · 独立版  v2.0.6
 // ----------------------------------------------------------------------------
-// 与 v1.1 的区别：不再依赖 DSH / dsh headless / proot 里的 DSH 环境。
+// 独立版运行说明：不依赖任何外部环境，所有功能都在本 rootfs 内完成。
 //   - 对话引擎：Node 直接 HTTP 调用模型 API（Node 18+ 自带 fetch）
 //       默认 openai-completions（POST {baseURL}/chat/completions）
 //       可选 anthropic-messages（POST {baseURL}/messages）

@@ -33,7 +33,7 @@ public class ApiPage {
         LinearLayout c0 = Ui.card(act);
         tvActive = Ui.tv(act, "—", 14f, Ui.TEXT, true);
         c0.addView(tvActive);
-        TextView tip = Ui.hint(act, "对话引擎直连模型 API（不再依赖 DSH Go / headless）：保存后会写入 App 私有配置、同步进 rootfs 的 /root/.clawbot/config.json，并让 bot.mjs 重新加载。\n「测试连接」优先走桥接的 /test（和真实聊天同一条直连请求）；桥接没运行时退回 App 直连测试。\nAPI Key 只存在 App 私有目录（权限 600），同步进 rootfs 后同样 600；不会写进日志，也不会出现在控制接口的返回值里。");
+        TextView tip = Ui.hint(act, "对话引擎直连模型 API：保存后会写入 App 私有配置、同步进 rootfs 的 /root/.clawbot/config.json，并让 bot.mjs 重新加载。\n「测试连接」优先走桥接的 /test（和真实聊天同一条直连请求）；桥接没运行时退回 App 直连测试。\nAPI Key 只存在 App 私有目录（权限 600），同步进 rootfs 后同样 600；不会写进日志，也不会出现在控制接口的返回值里。");
         tip.setPadding(0, Ui.dp(act, 6), 0, 0);
         c0.addView(tip);
         box.addView(c0);

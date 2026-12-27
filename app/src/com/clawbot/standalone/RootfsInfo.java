@@ -12,9 +12,9 @@ public final class RootfsInfo {
     /** 默认下载地址（来自本仓库构建脚本产出的 rootfs-arm64-24.04-v4.tar.gz） */
     public static final String DEFAULT_URL = "https://aka.doubaocdn.com/s/Pfnve0cVnp";
     /** 默认归档 sha256（rootfs-arm64-24.04-v4.tar.gz.sha256） */
-    public static final String DEFAULT_SHA256 = "9776bd33cc6da253a19f8347252321c887804b55aa214f9f5911e3c495b4660c";
+    public static final String DEFAULT_SHA256 = "26100eb906e0b85fd09dc305bedeb5b2ecceb1d5c467e2fc260847305e747dd2";
     /** 默认归档大小（字节），只用来给下载进度显示总量 / 校验提示，不作为硬性拒绝条件 */
-    public static final long DEFAULT_SIZE = 88268514L;
+    public static final long DEFAULT_SIZE = 88262025L;
 
     private RootfsInfo() {}
 }

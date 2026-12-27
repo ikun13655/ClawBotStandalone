@@ -16,7 +16,7 @@ import java.nio.charset.StandardCharsets;
  *   - openai-completions   : base + "/chat/completions"，Authorization: Bearer key，不发 max_tokens / stream
  *   - anthropic-messages   : base + "/messages"（不再自动补 /v1），x-api-key + anthropic-version
  *   - google-generative-ai : base + "/models/{model}:generateContent?key="
- * 只支持以上三种协议（旧版 DSH 凭据不复存在）。
+ * 只支持以上三种协议。
  */
 public final class DirectTester {
     public static class Res {
@@ -46,10 +46,6 @@ public final class DirectTester {
             while (base.endsWith("/")) base = base.substring(0, base.length() - 1);
             if (base.isEmpty()) {
                 r.error = "Base URL 为空";
-                return r;
-            }
-            if (p.optBoolean("useDshCredentials", false)) {
-                r.error = "独立版不支持沿用 DSH 凭据，请改填自定义 API Key";
                 return r;
             }
             String apiKey = p.optString("apiKey", "").trim();

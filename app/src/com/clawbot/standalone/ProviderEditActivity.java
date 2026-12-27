@@ -86,7 +86,7 @@ public class ProviderEditActivity extends android.app.Activity {
 
         TextView title = Ui.tv(this, (index >= 0 ? "编辑 API" : "添加 API"), 20f, Ui.TEXT, true);
         box.addView(title);
-        TextView sub = Ui.hint(this, "配置会保存在 App 私有目录，并同步给 rootfs 里的 bot.mjs 使用（对话引擎直连模型 API，不依赖 DSH Go）。");
+        TextView sub = Ui.hint(this, "配置会保存在 App 私有目录，并同步给 rootfs 里的 bot.mjs 使用（对话引擎直连模型 API）。");
         sub.setPadding(0, Ui.dp(this, 3), 0, Ui.dp(this, 6));
         box.addView(sub);
 
@@ -129,7 +129,7 @@ public class ProviderEditActivity extends android.app.Activity {
         cbShowKey.setTextSize(12f);
         cbShowKey.setTextColor(Ui.SUB);
         c2.addView(cbShowKey);
-        TextView keyTip = Ui.hint(this, "独立版没有「沿用 DSH 凭据」：Key 只保存在 App 私有目录（600），保存后同步进 rootfs 的 /root/.clawbot/config.json（同样 600），由 bot.mjs 直连模型时放在请求头里；不会写进日志，也不会出现在控制接口返回值里。");
+        TextView keyTip = Ui.hint(this, "Key 只保存在 App 私有目录（600），保存后同步进 rootfs 的 /root/.clawbot/config.json（同样 600），由 bot.mjs 直连模型时放在请求头里；不会写进日志，也不会出现在控制接口返回值里。");
         keyTip.setPadding(0, Ui.dp(this, 4), 0, 0);
         c2.addView(keyTip);
         box.addView(c2);
@@ -611,7 +611,7 @@ public class ProviderEditActivity extends android.app.Activity {
         if (!(base.startsWith("http://") || base.startsWith("https://"))) { Ui.toast(this, "Base URL 需以 http:// 或 https:// 开头"); return false; }
         while (base.endsWith("/")) base = base.substring(0, base.length() - 1);
         String key = Ui.str(etKey);
-        if (key.isEmpty()) { Ui.toast(this, "请填写 API Key（独立版不支持沿用 DSH 凭据）"); return false; }
+        if (key.isEmpty()) { Ui.toast(this, "请填写 API Key"); return false; }
 
         JSONArray models = prov.optJSONArray("models");
         if (models == null || models.length() == 0) { Ui.toast(this, "请至少添加一个模型"); return false; }
@@ -636,8 +636,6 @@ public class ProviderEditActivity extends android.app.Activity {
         ConfigStore.put(prov, "protocol", protocol);
         ConfigStore.put(prov, "baseURL", base);
         ConfigStore.put(prov, "apiKey", key);
-        prov.remove("useDshCredentials");
-        prov.remove("dshCredentialEnv");
         ConfigStore.put(prov, "defaultModel", model);
         ConfigStore.put(prov, "reasoningEffort", effort);
         ConfigStore.put(prov, "sendReasoningEffort", sendEffort);
