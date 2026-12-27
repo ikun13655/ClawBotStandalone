@@ -1,0 +1,4 @@
+# /data/adb/clawbot/config.data —— ClawBot 独立版 root 侧纯数据配置（不要写 shell 语法，这里不会被 source/eval）
+# 只允许 KEY=VALUE 两行；值必须是合法绝对路径（仅 ASCII 字母数字 / . _ -），否则脚本会拒绝并报错
+APP_FILES=/data/user/0/com.clawbot.standalone/files
+CONFIG_DST=/root/.clawbot/config.json

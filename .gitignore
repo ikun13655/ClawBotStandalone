@@ -1,0 +1,27 @@
+# 构建产物与本地缓存
+app/build/
+app/dist/
+rootfs/dist/
+*.apk
+*.apk.idsig
+*.idsig
+*.zip
+
+# 签名密钥与证书（禁止上传）
+app/keystore/
+*.keystore
+*.jks
+*.p12
+*.pfx
+
+# npm 依赖（由 package.json / package-lock.json 安装）
+proot/node_modules/
+
+# 日志、临时文件与本地环境
+*.log
+.env
+.env.*
+.DS_Store
+__pycache__/
+*.pyc
+.tmp*/
