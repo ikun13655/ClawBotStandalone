@@ -77,7 +77,7 @@ public final class RootfsManager {
                 s.bot = m.optString("bot", "");
                 s.rootfsReady = true;
                 if (!RootfsInfo.VERSION.equals(s.version)) {
-                    s.manifestError = "已安装旧版 rootfs（" + s.version + "），新版需要 " + RootfsInfo.VERSION + " → 请重新「下载并安装 rootfs」（内置 proot-loader）";
+                    s.manifestError = "已安装旧版 rootfs（" + s.version + "），新版需要 " + RootfsInfo.VERSION + " → 请重新「安装 rootfs」（内置 proot-loader）";
                     s.rootfsReady = false;
                 }
             } catch (Exception e) {
@@ -257,7 +257,7 @@ public final class RootfsManager {
         InstallResult r = new InstallResult();
         File ar = archiveFile(c.getApplicationContext());
         if (!ar.isFile() || ar.length() <= 0) {
-            r.message = "还没有 rootfs.tar.gz，请先点「下载并安装 rootfs」";
+            r.message = "还没有 rootfs.tar.gz，请先点「② 安装 rootfs」";
             return r;
         }
         emit(null, "extracting", 0, 0, -1);

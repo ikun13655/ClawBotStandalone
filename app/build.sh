@@ -23,8 +23,8 @@ set -euo pipefail
 APP_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$APP_DIR"
 
-VERSION_NAME="${VERSION_NAME:-2.0.9}"
-VERSION_CODE="${VERSION_CODE:-11}"
+VERSION_NAME="${VERSION_NAME:-2.1.0}"
+VERSION_CODE="${VERSION_CODE:-12}"
 MIN_SDK="${MIN_SDK:-26}"
 TARGET_SDK="${TARGET_SDK:-34}"
 OUT="$APP_DIR/build"

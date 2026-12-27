@@ -16,7 +16,7 @@ import android.widget.TextView;
 
 /** 主界面：顶栏 + 4 个底部 Tab（状态 / API / 微信 AI / 登录） */
 public class MainActivity extends Activity {
-    public static final String VERSION = "2.0.9";
+    public static final String VERSION = "2.1.0";
 
     private static final String[] TAB_TITLES = {"状态", "API 配置", "微信 AI", "登录"};
 

@@ -113,7 +113,7 @@ public class StatusPage {
         LinearLayout r3a = Ui.horizontal(act);
         r3a.setPadding(0, Ui.dp(act, 6), 0, 0);
         Button btnInstall = Ui.btn(act, "① 一键安装 root 脚本", true);
-        Button btnRootfs = Ui.btn(act, "② 下载并安装 rootfs", true);
+        Button btnRootfs = Ui.btn(act, "② 安装 rootfs", true);
         r3a.addView(btnInstall, Ui.margins(act, Ui.weight1(), 0, 0, 4, 0));
         r3a.addView(btnRootfs, Ui.margins(act, Ui.weight1(), 4, 0, 0, 0));
         c3.addView(r3a);
@@ -134,7 +134,7 @@ public class StatusPage {
         r3c.addView(btnRedetect, Ui.margins(act, Ui.weight1(), 4, 0, 0, 0));
         c3.addView(r3c);
 
-        tvRootfsSrc = Ui.hint(act, "rootfs 下载源：—");
+        tvRootfsSrc = Ui.hint(act, "rootfs 来源：—");
         tvRootfsSrc.setPadding(0, Ui.dp(act, 6), 0, 0);
         c3.addView(tvRootfsSrc);
 
@@ -149,7 +149,7 @@ public class StatusPage {
         c3.addView(tvAutoRes);
         box.addView(c3);
 
-        TextView foot = Ui.hint(act, "首次使用顺序：① 授权 root + 「一键安装 root 脚本」→ ②「下载并安装 rootfs」（约 85MB，自动校验 sha256，校验不过拒绝解压）→ ③ 启动 → ④ 去「登录」页扫码 → ⑤ 到「API 配置」填模型 API（可点「获取模型列表」自动拉取）。\n启动后状态没变绿？点「查看启动诊断」：会显示 start.sh 最近输出、config.data、proot/guardian/bot 进程、18022 端口、start.log / bot.log / guardian.log 尾部。root 脚本固定在 /data/adb/clawbot/，不再需要 DSH Go。\n⚠ v2.0.9 更新（修启动/重启误报失败 + 连续点击互相杀进程）：真机上 proot 启动到 guardian 就绪约需 10–15 秒，start.sh 等待延长到 30 秒，且不再因为 ps 扫不到 proot 就提前判失败；start.sh 新增启动锁，同一时间只跑一个，另一个会等前一个结束后直接回 already running；diag/start 用 /proc 补扫 proot；App 侧启动/重启超时放宽、重启后接口等待 12 秒。请先点「① 一键安装 root 脚本」更新脚本（rootfs 仍用 v4，无需重下），再点「重启」并等 15–45 秒。");
+        TextView foot = Ui.hint(act, "首次使用顺序：① 授权 root + 「一键安装 root 脚本」→ ②「安装 rootfs」（本版 APK 已内置 rootfs v4，约 84.2MB，无需联网下载；安装前自动校验 sha256，校验不过拒绝解压）→ ③ 启动 → ④ 去「登录」页扫码 → ⑤ 到「API 配置」填模型 API（可点「获取模型列表」自动拉取）。\n启动后状态没变绿？点「查看启动诊断」：会显示 start.sh 最近输出、config.data、proot/guardian/bot 进程、18022 端口、start.log / bot.log / guardian.log 尾部。root 脚本固定在 /data/adb/clawbot/，不再需要 DSH Go。\n⚠ v2.1.0：rootfs v4 已内置进 APK，断网也能完成第 ② 步；旧的内置 CDN 地址仍保留作备用。v2.0.9 的启动锁、30 秒等待和 /proc 补扫 proot 逻辑不变。");
         foot.setPadding(Ui.dp(act, 6), Ui.dp(act, 8), Ui.dp(act, 6), 0);
         box.addView(foot);
 
@@ -357,21 +357,21 @@ public class StatusPage {
             tvRootfs.setText("✅ 已就绪 · " + fs.version + extra);
             tvRootfs.setTextColor(Ui.OK);
         } else if (!fs.manifestError.isEmpty()) {
-            tvRootfs.setText("⚠ " + fs.manifestError + " → 重新「下载并安装 rootfs」");
+            tvRootfs.setText("⚠ " + fs.manifestError + " → 重新「安装 rootfs」");
             tvRootfs.setTextColor(Ui.WARN);
         } else if (fs.archiveExists) {
-            tvRootfs.setText("⚠ 已下载未解压（" + RootfsManager.fmtSize(fs.archiveBytes) + "）→ 点「② 下载并安装 rootfs」（会先校验 sha256 再解压）");
+            tvRootfs.setText("⚠ 已准备未解压（" + RootfsManager.fmtSize(fs.archiveBytes) + "）→ 点「② 安装 rootfs」（会先校验 sha256 再解压）");
             tvRootfs.setTextColor(Ui.WARN);
         } else {
-            tvRootfs.setText("❌ 未安装 → 点「② 下载并安装 rootfs」（约 " + RootfsManager.fmtSize(Prefs.rootfsSize(act)) + "，自动校验 sha256）");
+            tvRootfs.setText("❌ 未安装 → 点「② 安装 rootfs」（" + (RootfsManager.hasEmbeddedArchive(act) ? "APK 已内置，约 " : "约 ") + RootfsManager.fmtSize(Prefs.rootfsSize(act)) + "，自动校验 sha256）");
             tvRootfs.setTextColor(Ui.ERR);
         }
-        tvProot.setText(fs.prootReady ? "✅ 已就绪（files/proot + proot-loader + libtalloc.so.2 + libandroid-shmem.so）" : "❌ 缺失（缺 proot / proot-loader 或依赖库：请点「② 下载并安装 rootfs」重装新版 rootfs）");
+        tvProot.setText(fs.prootReady ? "✅ 已就绪（files/proot + proot-loader + libtalloc.so.2 + libandroid-shmem.so）" : "❌ 缺失（缺 proot / proot-loader 或依赖库：请点「② 安装 rootfs」重装新版 rootfs）");
         tvProot.setTextColor(fs.prootReady ? Ui.OK : (fs.rootfsReady ? Ui.ERR : Ui.SUB));
 
         String sha = Prefs.rootfsSha256(act);
         String shortSha = sha.length() > 16 ? sha.substring(0, 12) + "…" + sha.substring(sha.length() - 6) : sha;
-        tvRootfsSrc.setText("rootfs 下载源：" + (Prefs.rootfsSourceIsDefault(act) ? "内置默认" : "自定义") + " · " + shortSha + " · 内置归档：" + (RootfsManager.hasEmbeddedArchive(act) ? "有" : "无"));
+        tvRootfsSrc.setText("rootfs 来源：" + (RootfsManager.hasEmbeddedArchive(act) ? "APK 内置归档" : "联网下载") + " · " + (Prefs.rootfsSourceIsDefault(act) ? "备用源：内置默认" : "备用源：自定义") + " · " + shortSha);
 
         tvBattery.setText(bat ? "✅ 已加入白名单" : "❌ 未加入 → 点「加入电池白名单」");
         tvBattery.setTextColor(bat ? Ui.OK : Ui.WARN);
@@ -740,7 +740,7 @@ public class StatusPage {
             RootHelper.Result r = RootHelper.installRootScripts(act);
             String out = r.out.trim();
             if (out.contains("OK: root")) {
-                return "安装成功 ✅\n\n" + out + "\n\n接下来：点「② 下载并安装 rootfs」。\n（重复点击可覆盖更新脚本；如已装过则无需重复）";
+                return "安装成功 ✅\n\n" + out + "\n\n接下来：点「② 安装 rootfs」。\n（重复点击可覆盖更新脚本；如已装过则无需重复）";
             }
             return "安装失败 ❌（退出码 " + r.code + "）\n\n" + out + "\n\n请确认 root 管理器（Magisk / KernelSU / APatch）已允许本 App 的 su 请求。";
         }, true);
@@ -755,24 +755,25 @@ public class StatusPage {
         final String url = Prefs.rootfsUrl(act);
         final String sha = Prefs.rootfsSha256(act);
         final long size = Prefs.rootfsSize(act);
+        final boolean embedded = RootfsManager.hasEmbeddedArchive(act);
         RootfsManager.Status fs = RootfsManager.inspect(act);
         StringBuilder msg = new StringBuilder();
         if (!RootfsManager.looksLikeSha256(sha)) {
             msg.append("⚠ 当前 sha256 不是 64 位十六进制，会拒绝下载/解压。请先点「更新 rootfs 下载地址 / sha256」。\n\n");
         }
         if (fs.rootfsReady) {
-            msg.append("当前已安装 rootfs（").append(fs.version).append("）。\n重新下载并覆盖安装？（会先停掉正在运行的桥接，旧 rootfs 在安装过程中会临时改名备份、失败自动回滚）\n\n");
+            msg.append("当前已安装 rootfs（").append(fs.version).append("）。\n重新安装并覆盖？（会先停掉正在运行的桥接，旧 rootfs 在安装过程中会临时改名备份、失败自动回滚）\n\n");
         } else {
-            msg.append("将下载并安装独立版 rootfs（Ubuntu 24.04 arm64 + Node + bot.mjs v2）：\n");
+            msg.append(embedded ? "将安装 APK 内置的独立版 rootfs（Ubuntu 24.04 arm64 + Node + bot.mjs v2）：\n" : "将下载并安装独立版 rootfs（Ubuntu 24.04 arm64 + Node + bot.mjs v2）：\n");
         }
         msg.append("大小：约 ").append(RootfsManager.fmtSize(size > 0 ? size : RootfsInfo.DEFAULT_SIZE));
-        if (RootfsManager.hasEmbeddedArchive(act)) msg.append("（APK 内置归档）");
-        msg.append("\n地址：").append(url == null || url.isEmpty() ? "（空）" : url);
+        if (embedded) msg.append("（APK 内置归档，无需联网下载）");
         msg.append("\nsha256：").append(sha);
-        msg.append("\n\n流程：下载（可看进度）→ App 本地校验 sha256（不一致立即删除并拒绝解压）→ root 侧解压到 App 私有目录并校验文件完整性。继续？");
+        msg.append("\n\n流程：").append(embedded ? "读取 APK 内置归档（可看进度）" : "下载（可看进度）")
+                .append(" → App 本地校验 sha256（不一致立即删除并拒绝解压）→ root 侧解压到 App 私有目录并校验文件完整性。继续？");
 
         new AlertDialog.Builder(act)
-                .setTitle("下载并安装 rootfs")
+                .setTitle("安装 rootfs")
                 .setMessage(msg.toString())
                 .setNegativeButton("取消", (d, w) -> rootfsBusy.set(false))
                 .setPositiveButton("开始", (d, w) -> doRootfsInstall(url, sha, size))
@@ -818,10 +819,12 @@ public class StatusPage {
                         } else if ("downloading".equals(phase)) {
                             String mb = String.format(java.util.Locale.US, "%.1f / %.1f MB",
                                     done / 1048576.0, (total > 0 ? total : 0) / 1048576.0);
-                            text = "正在下载 rootfs…\n" + (pct >= 0 ? pct + "% · " : "") + (total > 0 ? mb : String.format(java.util.Locale.US, "%.1f MB", done / 1048576.0))
-                                    + "\n（下载完成后会校验 sha256，校验不过会删除并拒绝解压）";
+                            boolean builtIn = RootfsManager.hasEmbeddedArchive(act);
+                            text = (builtIn ? "正在读取 APK 内置 rootfs…\n" : "正在下载 rootfs…\n")
+                                    + (pct >= 0 ? pct + "% · " : "") + (total > 0 ? mb : String.format(java.util.Locale.US, "%.1f MB", done / 1048576.0))
+                                    + (builtIn ? "\n（读取完成后会校验 sha256，校验不过会删除并拒绝解压）" : "\n（下载完成后会校验 sha256，校验不过会删除并拒绝解压）");
                         } else if ("verifying".equals(phase)) {
-                            text = "下载完成（" + RootfsManager.fmtSize(done) + "）\n正在校验 sha256…";
+                            text = (RootfsManager.hasEmbeddedArchive(act) ? "读取完成（" : "下载完成（") + RootfsManager.fmtSize(done) + "）\n正在校验 sha256…";
                         } else if ("extracting".equals(phase)) {
                             text = "sha256 校验通过 ✅\n正在解压并安装 rootfs（约 1–2 分钟，请别离开）…";
                         } else if ("done".equals(phase)) {

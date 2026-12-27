@@ -36,4 +36,4 @@ ClawBot 独立版（ClawBotStandalone）建立在以下开源项目与社区成�
 
 - 本仓库自有代码（Android App Java 源码、`bot.mjs`、root 脚本、构建脚本及文档等）未附带额外开源许可证声明；如要使用或再分发，请同时遵守上述第三方组件各自的许可证。
 - 其中 **PRoot 为 GPL-2.0**、**talloc 为 LGPL-3.0-or-later**、**libandroid-shmem 为 BSD-3-Clause**、**Node.js 为 MIT**、**weixin-agent-sdk 与 node-qrcode 为 MIT**；具体条款以各项目仓库中的 LICENSE 文件为准。
-- 本仓库不包含任何第三方签名密钥库（keystore）、APK 构建产物或 rootfs 归档文件。
+- 本仓库不包含任何第三方签名密钥库（keystore）、APK 构建产物或 rootfs 归档文件；v2.1.0 的 Release APK 已内置 rootfs v4 归档以便离线安装。

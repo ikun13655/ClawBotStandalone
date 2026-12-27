@@ -1,3 +1,6 @@
+# 随 APK 内置的大体积 rootfs 归档（不进入 Git；Release APK 内含）
+app/assets/rootfs-*.tar.gz
+
 # 构建产物与本地缓存
 app/build/
 app/dist/

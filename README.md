@@ -1,11 +1,12 @@
-# ClawBot 独立版 v2.0.9（ClawBotStandalone）
+# ClawBot 独立版 v2.1.0（ClawBotStandalone）
 
 **完全独立的 Android App**：不依赖 DSH Go、不打开 DSH Go、不检测 /proc 里的 proot 进程。
 App 自带 proot + 精简 rootfs（Ubuntu 24.04 arm64 + Node 24 + 微信桥接），对话引擎改为 **bot.mjs 直连模型 API**（Node 24 原生 `fetch`），支持多轮上下文、联网搜索（百度 + Bing + 热点榜单直连）、定时主动推送、控制接口 token 鉴权。
 
-- 新包名：`com.clawbot.standalone`（versionCode 11 / versionName 2.0.9，可与旧版 `com.clawbot.console` 共存；与 v2.0.0~v2.0.8 同 keystore 签名，可直接覆盖安装、保留数据）
+- 新包名：`com.clawbot.standalone`（**v2.1.0 / versionCode 12**，可与旧版 `com.clawbot.console` 共存；与 v2.0.0~v2.0.9 同 keystore 签名，可直接覆盖安装、保留数据）
 - 适用：Android 8.0+（minSdk 26）、**arm64-v8a / aarch64** 设备，已 root（Magisk / KernelSU / APatch 任一，`su -c` 可用）
-- 历史版本与回滚说明见 §9；公开源码仓库不包含 APK 安装包、85MB rootfs 归档和签名 keystore，需要时请按 §6.2 / §7 自行构建，或从发布页获取。
+- **v2.1.0 已把 rootfs v4 直接内置进 APK（约 84.4 MB）**：首次使用点「② 安装 rootfs」直接从 APK 读取并校验，不再依赖 CDN 短链，断网也能装好。
+- 历史版本与回滚说明见 §9；Git 源码仓库不包含 APK 安装包、85MB rootfs 归档和签名 keystore，发布包从 GitHub Releases 获取或按 §6.2 / §7 自行构建。
 
 ## ⭐ 第三方开源项目与致谢
 
@@ -28,6 +29,15 @@ ClawBot 独立版使用了以下第三方开源项目与基础组件，感谢原
 - **npm 传递依赖**：`qrcode` 与 `weixin-agent-sdk` 的传递依赖（共约 31 个 npm 包）完整清单见 [`proot/package-lock.json`](proot/package-lock.json)。
 
 > 本仓库自有代码（Android App Java 源码、`bot.mjs`、root 脚本等）未附带额外开源许可证；使用/再分发时请同时遵守上述第三方组件各自的许可证，尤其是 PRoot 的 GPL-2.0、talloc 的 LGPL-3.0-or-later 与 libandroid-shmem 的 BSD-3-Clause。
+
+### v2.1.0 变更摘要（内置 rootfs v4，离线也能完成第 ② 步）
+
+- **APK 内置 rootfs v4**：`app/assets/rootfs-arm64-24.04-v4.tar.gz`（88,268,514 字节，sha256 `9776bd33cc6da253a19f8347252321c887804b55aa214f9f5911e3c495b4660c`）随 APK 打包（B 方案）；首次使用点「② 安装 rootfs」直接从 APK assets 读取并校验 sha256，不再依赖 CDN 短链。
+- **版本**：App `2.1.0` / versionCode `12`；包名、签名 keystore 不变（证书 SHA-256 仍为 `b9650640…`），可直接覆盖升级 v2.0.9，数据保留。
+- **rootfs 内容不变**：仍为 v4（`bot.mjs` 2.0.6、Termux proot 5.1.107.105 + loader/loader32、Ubuntu Base 24.04.5 arm64、Node v24.22.3）；v2.0.9 的启动锁、30 秒等待、`/proc` 补扫 proot 等 root 脚本全部保留。
+- **App 界面**：状态页按钮改为「② 安装 rootfs」，并提示 APK 已内置、无需联网；弹窗/进度显示「正在读取 APK 内置 rootfs」；安装前仍必须先通过 sha256 校验，异常会拒绝解压；原 CDN 下载地址保留作备用。
+- **代价**：APK 约 84.4 MB（88,455,234 字节，rootfs 在 APK 内以 stored 方式存放，不二次压缩）；安装后解压仍需 App 私有目录预留 ≥1.2GB 空间。
+- **构建**：先把 `rootfs/dist/rootfs-arm64-24.04-v4.tar.gz` 复制到 `app/assets/rootfs-arm64-24.04-v4.tar.gz`（或 `./rootfs/build-rootfs.sh --embed-apk`），再用 `KS_PASS=... ./build.sh` 打包；该归档不提交 Git，由 Release 的 APK 携带。
 
 ### v2.0.9 变更摘要（真机 02:19–02:20 诊断：旧残留清掉了，但启动被「慢启动 + 并发互杀」卡住）
 
@@ -166,7 +176,8 @@ ClawBot 独立版使用了以下第三方开源项目与基础组件，感谢原
 
 | 文件 | 说明 |
 |---|---|
-| `ClawBotStandalone-v2.0.9.apk` | 最新版（**修慢启动误报 + 并发/连续点击互相杀进程**：启动锁 + 30 秒等待 + /proc 补扫 proot）；已签名（APK Signature Scheme v2+v3）独立版 APK，186,353 字节（约 182 KB；不含 rootfs，A 方案）；sha256 `199c15c02e4a71b5ecfe705ba0622d89145fe898b32a01246a8392c9deb5dc0f`；下载 `https://aka.doubaocdn.com/s/DbE8iDynw8` |
+| `ClawBotStandalone-v2.1.0.apk` | **最新版（内置 rootfs v4，离线安装）**：88,455,234 字节（约 84.4 MB），已签名（v2+v3），sha256 `1d8f9fa259f43228f3eeca740e15ce7bbe2060b69ba8004d3902a1f97cb9203b`；内含 `assets/rootfs-arm64-24.04-v4.tar.gz`（sha256 `9776bd33…`），首次使用 ② 直接读取内置归档，无需联网；GitHub Release 资产 |
+| `ClawBotStandalone-v2.0.9.apk` | 上一版（**修慢启动误报 + 并发/连续点击互相杀进程**：启动锁 + 30 秒等待 + /proc 补扫 proot）；已签名（APK Signature Scheme v2+v3）独立版 APK，186,353 字节（约 182 KB；不含 rootfs，A 方案）；sha256 `199c15c02e4a71b5ecfe705ba0622d89145fe898b32a01246a8392c9deb5dc0f` |
 | `ClawBotStandalone-v2.0.8.apk` | 上一版（并集扫描 stop.sh + 残留自动清理 start.sh + 诊断残留提示；保留用于回滚对比）；sha256 `ecca865fca023a995469c80a113fbf88ab46d40b6aeabb143bdaacc66d4e487c` |
 | `ClawBotStandalone-v2.0.7.apk` | 上一版（保留用于回滚对比；停止脚本扫描式重写 + 状态页停止/重启验证，rootfs 仍共用 v4）；sha256 `6dc2731b14e6e97179e24298adfafb2ee06a37198ccdef7ef96feff695cca48d` |
 | `ClawBotStandalone-v2.0.6.apk` | 更早版本（保留用于回滚对比；修了搜索只出门户/百科的问题，rootfs 仍共用 v4） |
@@ -199,7 +210,7 @@ ClawBot 独立版使用了以下第三方开源项目与基础组件，感谢原
 ## 2. 需求文档第 9 节 5 个问题的默认答案（不阻塞交付，均可改）
 
 1. **设备架构 / Android 版本 / root 管理器？** → 默认按 **arm64-v8a（aarch64）+ Android 8.0+**；root 管理器 Magisk / KernelSU / APatch 均可（只依赖 `su -c` 执行 `/data/adb/` 下的固定脚本；开机兜底 `/data/adb/service.d/wechat-clawbot.sh` 是 Magisk/KernelSU 通用约定，没有 service.d 时靠 App 前台守护服务解锁/5 分钟兜底拉起）。**本版 rootfs 只支持 aarch64**，32 位或 x86 设备无法运行。
-2. **rootfs 首次下载还是内置 APK？下载源？** → 默认 **A 方案：首次下载**（APK 约 178KB）；默认下载源为本次构建并上传的归档（URL + sha256 + 大小已内置，状态页可改）。也支持 **B 方案：内置 APK**：运行 `./rootfs/build-rootfs.sh --embed-apk` 会把归档拷到 `app/assets/rootfs-arm64-24.04-v4.tar.gz`，重新 `./build.sh` 后 App 优先使用内嵌归档（APK 会大 ~85MB+），`RootfsManager.hasEmbeddedArchive()` 自动检测。
+2. **rootfs 首次下载还是内置 APK？下载源？** → **v2.1.0 默认采用 B 方案：rootfs v4 已内置 APK**（APK 约 84.4MB），点「② 安装 rootfs」直接从内置归档读取，断网也能装；旧 CDN 地址保留作备用。如果重新构建不带内置归档的 APK，则自动回退 A 方案联网下载（APK 约 182KB）。
 3. **对话引擎改直连模型 API？** → 已按推荐方案改为直连（不再用 `dsh headless`）。协议：`openai-completions`（默认）、`anthropic-messages`、`google-generative-ai`。不打包 DSH（557MB 省掉）。
 4. **搜索用内置搜索还是自定义搜索 API？** → 默认 **内置联网搜索（免配置）：百度网页搜索 + Bing 网页搜索双引擎 + 热点源直连（百度热搜/头条热榜/B站热搜/IT之家/爱范儿/少数派 RSS）**，同时支持可选 **Bing Web Search API / SearXNG**（「微信 AI」页底部「联网搜索」卡片里切换，失败自动回退内置）。**普通聊天（v2.0.6 起）与定时生成都会用**：普通聊天支持自动识别搜/查/热点类请求，也支持模型输出 `[SEARCH: 关键词]` 或 `[HOT: 主题]`；每次生成最多搜 2 次；都失败时提示模型「查不到就别编」。
 5. **新包名 `com.clawbot.standalone`？旧版是否卸载？** → 已用新包名，APK 可与旧版共存、App 数据互不影响；**但 root 侧脚本目录共用 `/data/adb/clawbot/` 和 `/data/adb/service.d/wechat-clawbot.sh`（只认一套）**：点了独立版「一键安装 root 脚本」后，旧版 ClawBotConsole 的启动/检测 proot/env.conf 按钮会失效（旧版脚本和 `env.conf` 被替换清理）。**建议先在真机验收新版，再卸载旧版；若回滚到旧版，需要在旧版 App 里重新点一次安装/检测 proot 恢复旧脚本**。
@@ -211,7 +222,7 @@ ClawBot 独立版使用了以下第三方开源项目与基础组件，感谢原
 1. **安装** `ClawBotStandalone-v2.0.7.apk`（允许「安装未知来源应用」；覆盖安装保留数据）。首次打开会申请通知权限。**从 v2.0.6（已装 rootfs v4）升级：只需覆盖安装 APK + 状态页点一次「① 一键安装 root 脚本」更新 `stop.sh`/`restart.sh`/`install-rootfs.sh`，不用重下 rootfs**；如果 rootfs 还是 v3/v2，则仍要先 ① 再 ② 装到 rootfs v4（sha `9776bd33…`，旧 v3 会被 App 标成旧版拦下）。
 2. **状态页**：
    - 点 **「① 一键安装 root 脚本」** → root 管理器弹授权框，允许 → 输出 `OK: root 脚本已安装到 /data/adb/clawbot`（同时安装 `/data/adb/service.d/wechat-clawbot.sh` 开机兜底；**v2.0.7「①」必点**：修复后的停止/重启脚本就在 root 侧 `/data/adb/clawbot/`，不点 ① 装新 APK 仍会跑旧 `stop.sh`）。
-   - 点 **「② 下载并安装 rootfs」**（仅 rootfs 不是 v4 时需要；v2.0.7 沿用 v4，不再需要重下）→ 确认框会显示大小/地址/sha256 → 进度弹窗显示百分比 & MB → 下载完本地校验 sha256（不一致立即删除并**拒绝解压**）→ 校验通过后 root 侧执行 `install-rootfs.sh`（v2.0.7 起会先自己停桥接并复核，停不干净直接中止替换）→ 解压、校验文件（含 `proot-loader`/`proot-loader32`）、原子替换。约 84.2MB，需 App 私有目录留 ≥1.2GB 空间；**rootfs 必须是 v4（sha `9776bd33…`，约 84.2MB）**。
+   - 点 **「② 安装 rootfs」**（v2.1.0 已内置 rootfs v4，直接从 APK 读取，无需联网；仅 rootfs 版本不是 v4 时需要）→ 确认框会显示大小/来源/sha256 → 进度弹窗显示读取进度 & MB → 读取完本地校验 sha256（不一致立即删除并**拒绝解压**）→ 校验通过后 root 侧执行 `install-rootfs.sh`（v2.0.7 起会先自己停桥接并复核，停不干净直接中止替换）→ 解压、校验文件（含 `proot-loader`/`proot-loader32`）、原子替换。约 84.2MB，需 App 私有目录留 ≥1.2GB 空间；**rootfs 必须是 v4（sha `9776bd33…`，约 84.2MB）**。
    - 若显示「已下载未解压」，再点一次即可（sha 对得上会复用本地归档，不重复下载）。
    - 「更新 rootfs 下载地址 / sha256」可改成自己托管的地址（支持恢复内置默认；旧的自定义地址/sha 请点「恢复内置默认」用 `Pfnve0cVnp` / `9776bd33…`）。
 3. **「③ 启动」**（状态卡片里的 启动）：自动先同步配置（含控制接口 token）→ `su -c sh /data/adb/clawbot/start.sh`（正常 1–3 秒就绪，最迟约 15 秒返回 OK 或 ERR）→ App 再轮询约 10 秒确认 `/status`（RootHelper.start 超时 75s、diag 45s、diagQuick 25s 兜底）。成功弹「启动成功 ✅ · 当前 bot.mjs 版本 · PID」，状态显示运行中；失败弹「启动结果」= start.sh 输出 + diag.sh 完整诊断；平时可随时点 **「查看启动诊断」**。
@@ -293,7 +304,7 @@ ClawBot 独立版使用了以下第三方开源项目与基础组件，感谢原
 
 ## 6. rootfs：下载 / 重建 / 内置 APK
 
-### 6.1 默认分发（A 方案，已内置进 APK）
+### 6.1 默认分发（v2.1.0 采用 B 方案：已内置进 APK）
 
 | 项 | 值 |
 |---|---|
@@ -342,7 +353,7 @@ cd ../app && ./build.sh          # aapt2 -A assets 会把归档打进 APK（APK 
 export JAVA_HOME=/path/to/jdk17 PATH=$JAVA_HOME/bin:$PATH
 cd wechat-clawbot-standalone/app
 ./build.sh            # 默认 release 自签；--debug / --no-sign 可选
-# 产出 app/dist/ClawBotStandalone-v2.0.9.apk
+# 产出 app/dist/ClawBotStandalone-v2.1.0.apk
 ```
 - 依赖：Android SDK（build-tools 里 aapt2 / d8 / zipalign / apksigner + platforms/android-34~36/android.jar，脚本自动在 `$ANDROID_HOME`/`~/android-sdk` 等找）、JDK 17（`javac` 必需，缺的话脚本会退 ECJ）。
 - 流程：aapt2 compile → aapt2 link（`-A assets`，manifest `package=com.clawbot.standalone`、versionCode 11、versionName 2.0.9）→ javac（source/target 8，带 core-lambda-stubs.jar）→ d8 `--min-api 26` → zip classes.dex → zipalign → apksigner v2+v3。
@@ -403,6 +414,7 @@ cd wechat-clawbot-standalone/app
   - 用例B（ps 截断）：用只输出前 55 列的假 `ps` 模拟 toybox 截断长命令行 → `diag.sh` 通过 `/proc` 补扫仍输出 `proot : 1 个`、`guardian: 1`、`bot.mjs: 1`、`18022 已监听`。
   - 用例C（复刻真机残留+慢启动）：预先伪造 `sh /opt/clawbot/app/guardian.sh` 与 `node /opt/clawbot/app/bot.mjs` 残留、无 pid/日志；`start.sh` 先输出 WARN → stop 清掉旧进程（`OK: stopped`）→ 4 秒慢启动假 proot 后输出 `OK: started`，旧进程已死、18022 监听。
   - `sh -n` 全部通过；`root/` 与 `app/assets/root/` 逐字节一致；APK 内 `assets/root/{stop,start,diag,restart,install-rootfs}.sh` 与源码 `cmp` 一致。
+- **v2.1.0 内置 rootfs 验证（云主机）**：`KS_PASS=... ./build.sh` 全流程通过；APK `88,455,234` 字节，sha256 `1d8f9fa259f43228f3eeca740e15ce7bbe2060b69ba8004d3902a1f97cb9203b`；`aapt2 dump badging` 显示 `versionCode=12 versionName=2.1.0`；`apksigner` v2+v3 验证通过，证书 SHA-256 `b9650640…` 与旧版一致；`unzip -l` 显示 `assets/rootfs-arm64-24.04-v4.tar.gz`（stored，88,268,514 字节），从 APK 提取后 sha256 为 `9776bd33cc6da253a19f8347252321c887804b55aa214f9f5911e3c495b4660c`，与 v4 源归档逐字节一致；`unzip -tq` 无错误。
 - **App v2.0.9**：`./build.sh` 全流程通过（19 个 Java 文件；aapt2 → javac → d8 → zipalign → apksigner v2+v3 验签通过，证书 SHA-256 `b9650640…` 与 v2.0.0~v2.0.8 相同）；`aapt2 dump badging`：`package=com.clawbot.standalone versionCode=11 versionName=2.0.9 minSdk=26 targetSdk=34`；APK 186,353 字节，sha256 `199c15c02e4a71b5ecfe705ba0622d89145fe898b32a01246a8392c9deb5dc0f`；APK assets 内含 `assets/root/` 9 个文件（v2.0.9 启动锁/30 秒等待 start.sh、proc 补扫 diag.sh）与 v2.0.6 `config.default.json`（与源码逐字节一致）；`RootfsInfo` 仍为 rootfs v4（`Pfnve0cVnp` / `9776bd33…` / 88,268,514 字节，未改动）。
 - **启动/诊断脚本 v2.0.2 沙盒端到端实测（x86_64 Linux 上用假 proot（C 程序保持 proot 命令行并经 proot-start-inner→guardian→假 node bot.mjs 监听 127.0.0.1:18022）完整模拟真机进程树与 `/proc/net/tcp`）**：
   - `ps` 快照模式（`ps -A -o pid,args`）：干净首次启动 **1.05 秒** 输出 `OK: started (proot_pid=2050 guardian=1 bot_pid=2145 port=18022 listening)`、exit 0、stderr 0 行；二次启动 **30ms** 输出 `OK: already running (guardian=1105 bot=1198 proot=1103)`；`diag.sh quick` 28ms 输出 `proot=1 guardian=1 bot=1 port=1`；完整 `diag.sh` 36~43ms（含 config.data、进程数/pid、18022 已监听、3 行相关进程、start.log 40 行 / bot.log 40 行 / guardian.log 20 行）；
@@ -418,9 +430,9 @@ cd wechat-clawbot-standalone/app
 
 ### 8.2 需要你在真机上验收（必测清单，按需求文档 1.4 / 2 节）⚠️
 
-**安装顺序（从 v2.0.6~v2.0.8 且已装 rootfs v4 升级）**：装 `ClawBotStandalone-v2.0.9.apk`（覆盖安装可保留数据）→ 状态页点 **「① 一键安装 root 脚本」**（必须，更新 stop.sh/restart.sh/install-rootfs.sh；rootfs 仍 v4 无需重下）→ 点一次「重启」或「启动」，**耐心等 15–45 秒（真机 proot 启动本身约 11–15 秒）不要连续点**。**若手机里还残留旧 rootfs 的 guardian/bot（如诊断里 15828/19648、pid 文件为空）：新版 `start.sh` 在启动时会自动先 `stop.sh` 清理再启动，无需手动杀进程。** 若 rootfs 还不是 v4（还是 v3/v2）：装 APK → ① → ② 下载安装 rootfs v4（sha `9776bd33…`，约 84.2MB；如改过下载地址先点「恢复内置默认」）→ ③ 启动。
+**安装顺序（v2.1.0 全新安装，内置 rootfs）**：装 `ClawBotStandalone-v2.1.0.apk`（与旧版同签名，可直接覆盖安装保留数据）→ 状态页点 **「① 一键安装 root 脚本」** → 点 **「② 安装 rootfs」**（本版 APK 已内置 rootfs v4，无需联网下载，约 84.2MB；会自动校验 sha256 并解压）→ 点一次「启动」，**耐心等 15–45 秒（真机 proot 启动本身约 11–15 秒）不要连续点**。**若手机里还残留旧 rootfs 的 guardian/bot：新版 `start.sh` 在启动时会自动先 `stop.sh` 清理再启动，无需手动杀进程。** 从 v2.0.9 升级且已装 rootfs v4 的用户，只需覆盖安装 + 点一次「① 一键安装 root 脚本」更新脚本即可，不用重装 rootfs；如果 rootfs 还不是 v4（还是 v3/v2），再点「② 安装 rootfs」用 APK 内置 v4 覆盖安装 →「③ 启动」。
 
-1. **启动成功（v2.0.4 已修，继续回归）**：装 v2.0.9 → ①（rootfs 不是 v4 再 ②）→ ③ 启动并等 15–45 秒；若旧 rootfs 有残留进程，start.log 会先出现 `WARN: 发现旧 rootfs 残留 guardian/bot…` + `OK: stopped` 再 `OK: started`；`start.log` 不应再有 `sh: 0: cannot open …/rootfs/opt/clawbot/app/proot-start-inner.sh: No such file`（也不应有 v2.0.2 的 proot loader ENOENT / Termux tmp warning）；能在 ≤30s 内看到 `OK: started (proot_pid=… guardian=… bot_pid=… port=18022 listening)`，成功弹窗显示「启动成功 ✅ · bot.mjs v2.0.6 · PID …」，状态变「● 运行中 · PID …」；若仍失败，把「查看启动诊断」发回，诊断里应有 `loader : proot-loader=存在 proot-loader32=存在`（若显示缺失说明 ② 没装成功/装的是旧归档）。
+1. **启动成功（v2.0.4 已修，继续回归）**：装 v2.1.0 → ①（rootfs 不是 v4 再 ② 安装内置 rootfs）→ ③ 启动并等 15–45 秒；若旧 rootfs 有残留进程，start.log 会先出现 `WARN: 发现旧 rootfs 残留 guardian/bot…` + `OK: stopped` 再 `OK: started`；`start.log` 不应再有 `sh: 0: cannot open …/rootfs/opt/clawbot/app/proot-start-inner.sh: No such file`（也不应有 v2.0.2 的 proot loader ENOENT / Termux tmp warning）；能在 ≤30s 内看到 `OK: started (proot_pid=… guardian=… bot_pid=… port=18022 listening)`，成功弹窗显示「启动成功 ✅ · bot.mjs v2.0.6 · PID …」，状态变「● 运行中 · PID …」；若仍失败，把「查看启动诊断」发回，诊断里应有 `loader : proot-loader=存在 proot-loader32=存在`（若显示缺失说明 ② 没装成功/装的是旧归档）。
 1.2. **停止桥接（继续回归）**：桥接运行中点「停止」→ 确认 → 进度「正在停止桥接…（约 4–8 秒）」→ 成功弹「已停止 ✅」；同时确认：状态变「● 未启动」、微信发消息不再回复、锁屏/解锁等 1 分钟不会被自动拉起（开关「自动启动」仍可保持开启，但 userStopped 生效）；再点一次「停止」应很快提示已停止。若弹「停止未完成 ❌」，把弹窗里的 stop.sh 输出/实时进程发给助手（说明仍有残留或 18022 被别的程序占用）。
 1.3. **重启桥接（v2.0.9 重点）**：停止状态下点「重启」（或运行中直接点「重启」）→ 进度弹窗「正在重启桥接…（约 15–45 秒）」→ 成功弹 **「重启成功 ✅ · 当前 bot.mjs v2.0.6 · PID … · 桥接在线/已登录启动中/微信未登录」**，状态恢复「● 运行中 · PID …」，微信发消息能回；若 45 秒还没恢复应弹「重启未完成 ❌」+ restart.sh 输出 + 启动诊断；连续快速点两次应被防连点拦住（toast「上一个操作还在进行…」）。
 1.4. **自动守护不抢跑（v2.0.7）**：保持「开机/解锁后自动启动桥接」开关开启 → 点「停止」→ 锁屏再解锁，等 >5 分钟 → 状态仍应为「未启动」，微信不回（不会刚停掉又被自动拉起）；再点「启动」或「重启」后恢复，且之后自动守护照常工作。
@@ -473,7 +485,7 @@ cd wechat-clawbot-standalone/app
 - App 不提供 shell 配置自由编辑；`config.data` 只读展示；root 脚本路径/命令全部写死，不接受用户输入拼接。
 - 「获取模型列表」依赖服务商实现 `GET {base}/models`：不支持的接口（404/返回非 JSON/空列表）会明确提示改为手动添加；单次最多取 500 个模型；模型名为 id 兜底，contextWindow/maxTokens 拿不到时填 0（表示未知，不限制）。
 - 进程匹配默认优先用一次 `ps -A -o PID,ARGS` 快照（纯 shell 解析）；Android 个别机型 toybox 若不支持该参数会自动退 `pgrep -f`（再不行退单次 `/proc` 扫描，仅此情况会慢一些）；诊断输出头「匹配方式=ps/pgrep/proc」可确认。
-- 默认 rootfs 下载源是本次上传的 CDN 短链（可能有时效）；失效时用「更新 rootfs 下载地址 / sha256」换成自己托管或重建的归档即可（源码 zip 不含 85MB 归档，按 §6.2 可重新构建；注意默认 URL/sha 已是 v4，旧 v1/v2/v3 归档会被 `install-rootfs.sh` 拒绝或被 App 标为旧版）。
+- v2.1.0 APK 已内置 rootfs v4，默认安装不依赖 CDN 短链；原 CDN 下载源仍保留在 App 里作备用（失效时也不影响内置 APK 的「② 安装 rootfs」）。如果自行重建了新版 rootfs，按 §6.2 构建后仍可用「更新 rootfs 下载地址 / sha256」覆盖或重新打包 APK。
 - v2.0.3 起 proot 依赖 App 私有目录里的 `proot-loader` / `proot-loader32` 与可写的 `.proot-tmp`；这三样由「② 下载并安装 rootfs」安装，手动只拷 `rootfs/` 目录不拷顶层 loader 无法启动；`diag.sh` 的 `loader` 行可自检。
 - 微信登录/二维码登录沿用 weixin-agent-sdk@0.7.0（与 v1.0/v1.1 相同），本版未改其登录逻辑。
 
